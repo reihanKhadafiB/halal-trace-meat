@@ -1,0 +1,15 @@
+services:
+  ipfs:
+    image: ipfs/kubo:v0.43.1
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:4001:4001"
+      - "127.0.0.1:5001:5001"
+      - "127.0.0.1:8081:8080"
+    volumes:
+      - ipfs_data:/data/ipfs
+      - ipfs_staging:/export
+
+volumes:
+  ipfs_data:
+  ipfs_staging:

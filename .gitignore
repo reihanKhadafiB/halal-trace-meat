@@ -1,0 +1,16 @@
+.next/
+node_modules/
+dist/
+coverage/
+*.log
+.env
+.env.*
+!.env.example
+apps/api/bin/
+chaincode/halal-meat/vendor/
+network/fabric/organizations/
+network/fabric/channel-artifacts/
+network/fabric/system-genesis-block/
+network/fabric/docker/data/
+.DS_Store
+
