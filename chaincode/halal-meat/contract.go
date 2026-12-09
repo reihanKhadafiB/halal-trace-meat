@@ -11,10 +11,10 @@ import (
 )
 
 const (
-	RPHMSP         = "RPHMSP"
-	AuditorMSP     = "AUDITORMSP"
-	DistributorMSP = "DISTRIBUTORMSP"
-	RetailMSP      = "RETAILMSP"
+	RPHMSP         = "Org1MSP"
+	AuditorMSP     = "Org2MSP"
+	DistributorMSP = "Org3MSP"
+	RetailMSP      = "Org4MSP"
 	StatusPending  = "PENDING_AUDIT"
 	StatusVerified = "VERIFIED"
 	StatusTransit  = "IN_TRANSIT"
