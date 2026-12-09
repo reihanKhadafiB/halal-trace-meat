@@ -37,17 +37,29 @@ func main() {
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
 	addr := envOr("HTTP_ADDR", ":8080")
 	ipfsAPI := envOr("IPFS_API_URL", "http://127.0.0.1:5001")
+	fabric := newFabricRegistry(logger)
+	defer fabric.close()
+	queryGateway := fabric.queryGateway()
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(healthResponse{Status: "ok", Service: "halal-trace-api"})
 	})
-	mux.HandleFunc("POST /api/v1/documents", uploadDocument(logger, ipfsAPI))
+	mux.HandleFunc("GET /api/v1/batches", getBatches(queryGateway, logger))
+	mux.HandleFunc("GET /api/v1/batches/{batchID}", getBatch(queryGateway, logger))
+	mux.HandleFunc("GET /api/v1/batches/{batchID}/history", getBatchHistory(queryGateway, logger))
+	mux.Handle("POST /api/v1/documents", fabric.requireRole([]string{"rph", "auditor", "distributor", "retail"}, func(w http.ResponseWriter, r *http.Request, _ string, _ *fabricGateway) {
+		uploadDocument(logger, ipfsAPI).ServeHTTP(w, r)
+	}))
+	mux.Handle("POST /api/v1/batches", fabric.requireRole([]string{"rph"}, createBatch(logger)))
+	mux.Handle("POST /api/v1/batches/{batchID}/approve", fabric.requireRole([]string{"auditor"}, approveBatch(logger)))
+	mux.Handle("POST /api/v1/batches/{batchID}/transfer", fabric.requireRole([]string{"rph", "distributor"}, initiateTransfer(logger)))
+	mux.Handle("POST /api/v1/batches/{batchID}/accept", fabric.requireRole([]string{"distributor", "retail"}, acceptTransfer(logger)))
 
 	server := &http.Server{
 		Addr:              addr,
-		Handler:           requestLog(logger, mux),
+		Handler:           requestLog(logger, corsMiddleware(envOr("API_CORS_ORIGIN", "http://localhost:3000"), mux)),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       35 * time.Second,
 		WriteTimeout:      35 * time.Second,
@@ -191,5 +203,22 @@ func requestLog(logger *slog.Logger, next http.Handler) http.Handler {
 		started := time.Now()
 		next.ServeHTTP(w, r)
 		logger.Info("request", "method", r.Method, "path", r.URL.Path, "duration_ms", time.Since(started).Milliseconds())
+	})
+}
+
+func corsMiddleware(allowedOrigin string, next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		origin := r.Header.Get("Origin")
+		if origin != "" && origin == allowedOrigin {
+			w.Header().Set("Access-Control-Allow-Origin", allowedOrigin)
+			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+			w.Header().Set("Access-Control-Allow-Headers", "Authorization, Content-Type")
+			w.Header().Add("Vary", "Origin")
+		}
+		if r.Method == http.MethodOptions && origin == allowedOrigin {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+		next.ServeHTTP(w, r)
 	})
 }
