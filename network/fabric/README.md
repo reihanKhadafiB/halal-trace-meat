@@ -28,7 +28,7 @@ bash network/fabric/test-network.sh add-org4
 bash network/fabric/test-network.sh deploy-chaincode
 ```
 
-Versi `2.5.16` mengikuti versi default yang dicantumkan dokumentasi instalasi Fabric saat setup ini ditulis. Test-network adalah lingkungan edukasi/pengembangan, bukan konfigurasi produksi. Pada mesin ini, empat peer sudah aktif pada channel `halaltrace` dan definisi chaincode `halal-meat` versi `1.0` sequence `1` sudah di-commit.
+Versi `2.5.16` mengikuti versi default yang dicantumkan dokumentasi instalasi Fabric saat setup ini ditulis. Test-network adalah lingkungan edukasi/pengembangan, bukan konfigurasi produksi. Baseline jaringan pengembangan memakai empat peer pada channel `halaltrace`. Setelah perubahan chaincode, `deploy-chaincode.sh` mendeteksi definisi aktif dan menaikkan versi/sequence secara otomatis; untuk channel baru urutannya dimulai dari `1.0`/`1`.
 
 Untuk menghentikan container jaringan:
 
@@ -51,6 +51,8 @@ Test-network lokal memetakan empat organisasi upstream ke peran sistem:
 
 Konsumen hanya membaca halaman verifikasi publik melalui API. CA test-network membuat identitas peer dan admin untuk pengembangan. Endorsement chaincode saat ini `OR` antar empat peer; kebijakan organisasi untuk deployment final perlu ditinjau terpisah.
 
-Untuk memasang versi berikutnya, gunakan versi dan sequence yang meningkat, misalnya `CHAINCODE_VERSION=1.1 CHAINCODE_SEQUENCE=2 bash network/fabric/test-network.sh deploy-chaincode`.
+Deploy ulang chaincode setelah perubahan dengan `bash network/fabric/test-network.sh deploy-chaincode`. Script menaikkan sequence dari definisi aktif; versi dan sequence tetap dapat ditetapkan eksplisit melalui `CHAINCODE_VERSION` dan `CHAINCODE_SEQUENCE`.
 
 `fabric-contract-api-go/v2` versi `2.2.4` meminta Go `1.26.7`. Image builder Fabric yang terpasang berisi Go `1.26.4` dengan `GOTOOLCHAIN=auto`, sehingga build pertama dapat mengunduh toolchain `1.26.7` dari Go module proxy. Host pengembangan menggunakan Go `1.26.11`.
+
+API Go memuat signing identity Org1 sampai Org4 secara terpisah untuk aksi organisasi. Endpoint peer/TLS dibagikan, sedangkan sertifikat, key directory, dan token dipetakan per role pada `apps/api/.env.example`. Path pengguna Org3/Org4 di test-network memakai nama file sertifikat `User1@orgN.example.com-cert.pem`.
