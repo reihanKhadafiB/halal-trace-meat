@@ -26,4 +26,4 @@ Node ini hanya untuk pengembangan lokal. Satu node tidak memberi redundansi atau
 
 ## Hyperledger Fabric
 
-Panduan setup dan wrapper Fabric ada di [`fabric/README.md`](fabric/README.md). Baseline test-network resmi sudah aktif dengan channel `halaltrace` dan dua organisasi upstream. Jaringan ini belum mewakili RPH, auditor, distributor, dan ritel. Jangan deploy alur bisnis HalalTrace ke baseline itu sebelum MSP empat organisasi dan kebijakan endorsement disiapkan. Test-network juga bukan template deployment produksi.
+Panduan setup dan wrapper Fabric ada di [`fabric/README.md`](fabric/README.md). Test-network resmi berjalan pada channel `halaltrace` dengan empat peer organisasi. Chaincode `halal-meat` sudah di-commit; wrapper juga mendokumentasikan cara mengulang setup lokal. Test-network merupakan lingkungan edukasi/pengembangan, bukan template deployment produksi.
