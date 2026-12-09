@@ -26,4 +26,4 @@ Node ini hanya untuk pengembangan lokal. Satu node tidak memberi redundansi atau
 
 ## Hyperledger Fabric
 
-Jaringan Fabric belum di-compose di tahap ini. Untuk pengembangan chaincode, gunakan Fabric test-network resmi sebagai jaringan edukasi lokal. Konfigurasi organisasi, MSP, channel, dan endorsement HalalTrace akan ditetapkan sebelum API Gateway dihubungkan. Test-network resmi bukan template deployment produksi.
+Panduan setup dan wrapper Fabric ada di [`fabric/README.md`](fabric/README.md). Baseline test-network resmi sudah aktif dengan channel `halaltrace` dan dua organisasi upstream. Jaringan ini belum mewakili RPH, auditor, distributor, dan ritel. Jangan deploy alur bisnis HalalTrace ke baseline itu sebelum MSP empat organisasi dan kebijakan endorsement disiapkan. Test-network juga bukan template deployment produksi.
