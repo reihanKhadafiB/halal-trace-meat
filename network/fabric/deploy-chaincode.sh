@@ -5,8 +5,8 @@ REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
 FABRIC_SAMPLES_DIR="${FABRIC_SAMPLES_DIR:-$REPO_ROOT/fabric-samples}"
 CHANNEL="${FABRIC_CHANNEL:-halaltrace}"
 CHAINCODE_NAME="halal-meat"
-CHAINCODE_VERSION="${CHAINCODE_VERSION:-1.0}"
-CHAINCODE_SEQUENCE="${CHAINCODE_SEQUENCE:-1}"
+CHAINCODE_VERSION="${CHAINCODE_VERSION:-}"
+CHAINCODE_SEQUENCE="${CHAINCODE_SEQUENCE:-}"
 CHAINCODE_PATH="$REPO_ROOT/chaincode/halal-meat"
 TEST_NETWORK_HOME="$FABRIC_SAMPLES_DIR/test-network"
 PACKAGE_FILE="$TEST_NETWORK_HOME/${CHAINCODE_NAME}.tar.gz"
@@ -26,6 +26,21 @@ export OVERRIDE_ORG=""
 cd "$TEST_NETWORK_HOME"
 . scripts/envVar.sh
 . scripts/utils.sh
+
+if [[ -z "$CHAINCODE_VERSION" || -z "$CHAINCODE_SEQUENCE" ]]; then
+	CURRENT_DEFINITION="$(peer lifecycle chaincode querycommitted --channelID "$CHANNEL" --name "$CHAINCODE_NAME" --output json 2>/dev/null || true)"
+	CURRENT_SEQUENCE="$(printf '%s' "$CURRENT_DEFINITION" | jq -r '.sequence // empty')"
+	if [[ "$CURRENT_SEQUENCE" =~ ^[0-9]+$ ]]; then
+		CURRENT_VERSION="$(printf '%s' "$CURRENT_DEFINITION" | jq -r '.version // empty')"
+		CHAINCODE_VERSION="${CHAINCODE_VERSION:-$(awk -F. 'NF == 2 && $1 ~ /^[0-9]+$/ && $2 ~ /^[0-9]+$/ { print $1 "." ($2 + 1) }' <<< "$CURRENT_VERSION")}"
+		CHAINCODE_SEQUENCE="${CHAINCODE_SEQUENCE:-$((CURRENT_SEQUENCE + 1))}"
+	else
+		CHAINCODE_VERSION="${CHAINCODE_VERSION:-1.0}"
+		CHAINCODE_SEQUENCE="${CHAINCODE_SEQUENCE:-1}"
+	fi
+fi
+
+printf 'Using chaincode version %s, sequence %s.\n' "$CHAINCODE_VERSION" "$CHAINCODE_SEQUENCE"
 
 printf 'Vendoring chaincode dependencies...\n'
 (
