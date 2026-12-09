@@ -11,7 +11,7 @@ Go API ───── Fabric Gateway ───── Hyperledger Fabric
                                      └─ Org4MSP (Ritel)
 ```
 
-API menjadi satu-satunya jalur aplikasi web menuju Fabric dan IPFS. Kredensial organisasi Fabric tidak dikirim ke browser. Chaincode memeriksa identitas MSP pemanggil serta status batch sebelum menulis perubahan.
+API menjadi satu-satunya jalur aplikasi web menuju Fabric dan IPFS. Kredensial organisasi Fabric tidak dikirim ke browser. API menyediakan query daftar/detail/riwayat melalui Fabric Gateway. Aksi tulis memakai bearer token per organisasi untuk memilih signing identity server-side; chaincode tetap menjadi otoritas validasi MSP dan transisi status. UI publik hanya membaca data ledger, sedangkan dashboard operasional memakai token API simulasi lokal.
 
 Pada pengembangan lokal, Kubo dijalankan melalui `network/compose.yaml`; port API Kubo hanya dipetakan ke loopback. Test-network Fabric lokal memakai empat peer dengan MSP ID upstream dan role mapping yang dijelaskan dalam `network/fabric/README.md`.
 
