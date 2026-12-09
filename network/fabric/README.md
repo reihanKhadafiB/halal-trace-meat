@@ -2,9 +2,9 @@
 
 ## Baseline pengembangan
 
-Fabric test-network resmi membantu menjalankan peer, orderer, CA, dan channel lokal dengan Docker. Baseline upstream ini berisi dua organisasi (`Org1MSP` dan `Org2MSP`), jadi dipakai hanya untuk mempelajari operasi jaringan.
+Fabric test-network resmi membantu menjalankan peer, orderer, CA, dan channel lokal dengan Docker. Upstream menyediakan dua organisasi; wrapper lokal menambahkan Org3 dan membuat helper Org4 mengikuti pola resmi.
 
-Chaincode HalalTrace menetapkan identitas empat organisasi (`RPHMSP`, `AUDITORMSP`, `DISTRIBUTORMSP`, `RETAILMSP`). Karena itu, jangan deploy dan menganggap alur transaksi HalalTrace berfungsi di baseline dua organisasi. Langkah berikutnya setelah runtime dasar adalah menambah dua organisasi dan menyelaraskan MSP/channel policy sebelum deploy chaincode.
+Chaincode HalalTrace memeriksa identitas MSP organisasi. Pada test-network lokal, ID upstream dipetakan berdasarkan urutan: `Org1MSP` untuk RPH, `Org2MSP` untuk auditor, `Org3MSP` untuk distributor, dan `Org4MSP` untuk ritel. Mapping ini khusus lingkungan pengembangan; deployment di luar test-network perlu mengonfigurasi ID MSP organisasi sebenarnya.
 
 ## Instalasi sampel dan tools
 
@@ -22,11 +22,13 @@ chmod +x network/fabric-tools/install-fabric.sh
 Sampel akan tersedia di `fabric-samples/` pada root repository. Jalankan wrapper dengan lokasi tersebut:
 
 ```bash
-cd ../..
 bash network/fabric/test-network.sh up
+bash network/fabric/test-network.sh add-org3
+bash network/fabric/test-network.sh add-org4
+bash network/fabric/test-network.sh deploy-chaincode
 ```
 
-Versi `2.5.16` mengikuti versi default yang dicantumkan dokumentasi instalasi Fabric saat setup ini ditulis. Test-network adalah lingkungan edukasi/pengembangan, bukan konfigurasi produksi. Test-network saat ini sudah dijalankan dan channel `halaltrace` sudah dibuat pada mesin pengembangan ini.
+Versi `2.5.16` mengikuti versi default yang dicantumkan dokumentasi instalasi Fabric saat setup ini ditulis. Test-network adalah lingkungan edukasi/pengembangan, bukan konfigurasi produksi. Pada mesin ini, empat peer sudah aktif pada channel `halaltrace` dan definisi chaincode `halal-meat` versi `1.0` sequence `1` sudah di-commit.
 
 Untuk menghentikan container jaringan:
 
@@ -36,15 +38,19 @@ bash network/fabric/test-network.sh down
 
 Wrapper menjalankan `network.sh up createChannel -ca` dengan channel `halaltrace`. Nama direktori sampel dan channel bisa diubah melalui `FABRIC_SAMPLES_DIR` serta `FABRIC_CHANNEL`.
 
-## Rancangan target HalalTrace
+## Role mapping lokal
 
-Jaringan final harus punya empat peer organization dan identitas MSP yang dipakai chaincode:
+Test-network lokal memetakan empat organisasi upstream ke peran sistem:
 
 | Organisasi | MSP ID | Tanggung jawab |
 | --- | --- | --- |
-| Rumah potong hewan | `RPHMSP` | Membuat batch dan mengirim ke distributor |
-| Auditor | `AUDITORMSP` | Memeriksa dokumen dan mengesahkan batch |
-| Distributor | `DISTRIBUTORMSP` | Menerima dan meneruskan batch |
-| Ritel | `RETAILMSP` | Menerima batch akhir |
+| Rumah potong hewan | `Org1MSP` | Membuat batch dan mengirim ke distributor |
+| Auditor | `Org2MSP` | Memeriksa dokumen dan mengesahkan batch |
+| Distributor | `Org3MSP` | Menerima dan meneruskan batch |
+| Ritel | `Org4MSP` | Menerima batch akhir |
 
-Konsumen hanya membaca halaman verifikasi publik melalui API. Endorsement policy, certificate authority, dan identitas pengguna aplikasi akan dibahas sebelum jaringan empat organisasi dijalankan. CA diperlukan untuk mengelola identitas organisasi dan koneksi aplikasi; sertifikat test-network hanya untuk pengembangan.
+Konsumen hanya membaca halaman verifikasi publik melalui API. CA test-network membuat identitas peer dan admin untuk pengembangan. Endorsement chaincode saat ini `OR` antar empat peer; kebijakan organisasi untuk deployment final perlu ditinjau terpisah.
+
+Untuk memasang versi berikutnya, gunakan versi dan sequence yang meningkat, misalnya `CHAINCODE_VERSION=1.1 CHAINCODE_SEQUENCE=2 bash network/fabric/test-network.sh deploy-chaincode`.
+
+`fabric-contract-api-go/v2` versi `2.2.4` meminta Go `1.26.7`. Image builder Fabric yang terpasang berisi Go `1.26.4` dengan `GOTOOLCHAIN=auto`, sehingga build pertama dapat mengunduh toolchain `1.26.7` dari Go module proxy. Host pengembangan menggunakan Go `1.26.11`.
