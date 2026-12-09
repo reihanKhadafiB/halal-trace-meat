@@ -46,7 +46,15 @@ IPFS lokal:
 docker compose -f network/compose.yaml up -d
 ```
 
+Fabric test-network baseline (setelah sampel dan binary Fabric diinstal):
+
+```bash
+bash network/fabric/test-network.sh up
+```
+
+Baseline Fabric upstream saat ini hanya dua organisasi; lihat [panduan jaringan](network/fabric/README.md) sebelum menjalankan.
+
 ## Status pengembangan
 
-Tahap awal mencakup kerangka UI, health endpoint API, aturan bisnis chaincode, dan node IPFS lokal. Integrasi Fabric Gateway, autentikasi pengguna, unggah IPFS melalui API, jaringan Fabric lokal, serta koneksi UI ke API akan ditambahkan bertahap.
+Tahap awal mencakup kerangka UI, health endpoint API, aturan bisnis chaincode, endpoint unggah IPFS, dan baseline Fabric test-network dua organisasi pada channel `halaltrace`. Sebelum deploy chaincode HalalTrace, jaringan masih perlu disesuaikan menjadi empat MSP. Integrasi Fabric Gateway, autentikasi pengguna, dan koneksi UI ke API juga belum dilakukan.
 
