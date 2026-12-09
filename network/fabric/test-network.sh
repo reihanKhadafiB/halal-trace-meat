@@ -23,21 +23,47 @@ case "$command" in
 		"$NETWORK_SCRIPT" up createChannel -ca -c "$CHANNEL"
 		printf '\nFabric test-network aktif pada channel %s. Baseline ini hanya memiliki Org1MSP dan Org2MSP.\n' "$CHANNEL"
 		;;
+	add-org3)
+		(
+			cd "$FABRIC_SAMPLES_DIR/test-network/addOrg3"
+			./addOrg3.sh up -c "$CHANNEL"
+		)
+		;;
+	add-org4)
+		bash "$SCRIPT_DIR/add-org4.sh" up "$FABRIC_SAMPLES_DIR" "$CHANNEL"
+		;;
+	prepare-org4)
+		bash "$SCRIPT_DIR/add-org4.sh" prepare "$FABRIC_SAMPLES_DIR" "$CHANNEL"
+		;;
+	join-org4)
+		FABRIC_CHANNEL="$CHANNEL" bash "$SCRIPT_DIR/join-org4.sh"
+		;;
+	deploy-chaincode)
+		FABRIC_CHANNEL="$CHANNEL" bash "$SCRIPT_DIR/deploy-chaincode.sh"
+		;;
 	down)
+		if [[ -f "$FABRIC_SAMPLES_DIR/test-network/addOrg4/compose/compose-org4.yaml" ]]; then
+			docker compose -f "$FABRIC_SAMPLES_DIR/test-network/addOrg4/compose/compose-org4.yaml" down --volumes --remove-orphans
+		fi
 		"$NETWORK_SCRIPT" down
 		;;
 	help|-h|--help)
 		cat <<EOF
-Penggunaan: $0 <up|down>
+Penggunaan: $0 <up|add-org3|prepare-org4|add-org4|join-org4|deploy-chaincode|down>
 
   up    Menyalakan Fabric test-network resmi dan membuat channel lokal.
+  add-org3  Menambah peer Org3 ke channel (distributor pada konfigurasi lokal).
+  prepare-org4 Membuat helper Org4 dari konfigurasi Org3 upstream.
+  add-org4  Menyiapkan dan menambah peer Org4 ke channel (ritel pada konfigurasi lokal).
+  join-org4 Mengulangi join peer Org4 jika update membership channel sudah berhasil.
+  deploy-chaincode  Mem-package, install, approve, dan commit chaincode pada empat peer.
   down  Menghentikan test-network.
 
 Variabel opsional:
 	  FABRIC_SAMPLES_DIR  Direktori fabric-samples (default: fabric-samples)
   FABRIC_CHANNEL      Nama channel (default: halaltrace)
 
-Jaringan baseline ini dua organisasi dan belum cocok untuk alur MSP empat pihak HalalTrace.
+Mapping lokal: Org1MSP=RPH, Org2MSP=auditor, Org3MSP=distributor, Org4MSP=ritel.
 EOF
 		;;
 	*)
