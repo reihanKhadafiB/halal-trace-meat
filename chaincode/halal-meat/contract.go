@@ -65,6 +65,29 @@ type MeatBatch struct {
 	Events               []BatchEvent      `json:"events"`
 }
 
+// GetAllBatches returns all current batch records for the operational dashboard.
+func (c *HalalMeatContract) GetAllBatches(ctx contractapi.TransactionContextInterface) ([]MeatBatch, error) {
+	iterator, err := ctx.GetStub().GetStateByPartialCompositeKey("meatBatch", nil)
+	if err != nil {
+		return nil, err
+	}
+	defer iterator.Close()
+
+	batches := make([]MeatBatch, 0)
+	for iterator.HasNext() {
+		entry, err := iterator.Next()
+		if err != nil {
+			return nil, err
+		}
+		var batch MeatBatch
+		if err := json.Unmarshal(entry.Value, &batch); err != nil {
+			return nil, fmt.Errorf("decode batch record: %w", err)
+		}
+		batches = append(batches, batch)
+	}
+	return batches, nil
+}
+
 func (c *HalalMeatContract) CreateBatch(ctx contractapi.TransactionContextInterface, id, productName, species, weightGrams, slaughteredAt, slaughterhouseID, certificateID, certificateExpiresAt, certificateCID string) error {
 	if err := requireMSP(ctx, RPHMSP); err != nil {
 		return err
