@@ -12,5 +12,8 @@ network/fabric/organizations/
 network/fabric/channel-artifacts/
 network/fabric/system-genesis-block/
 network/fabric/docker/data/
+network/fabric-samples/
+network/fabric-tools/
+fabric-samples/
 .DS_Store
 
