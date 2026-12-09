@@ -5,15 +5,15 @@ Browser (Next.js)
        │ HTTPS / REST
        ▼
 Go API ───── Fabric Gateway ───── Hyperledger Fabric
-  │                                  ├─ RPHMSP
-  └──────── Kubo IPFS                ├─ AUDITORMSP
-                                     ├─ DISTRIBUTORMSP
-                                     └─ RETAILMSP
+  │                                  ├─ Org1MSP (RPH)
+  └──────── Kubo IPFS                ├─ Org2MSP (Auditor)
+                                     ├─ Org3MSP (Distributor)
+                                     └─ Org4MSP (Ritel)
 ```
 
 API menjadi satu-satunya jalur aplikasi web menuju Fabric dan IPFS. Kredensial organisasi Fabric tidak dikirim ke browser. Chaincode memeriksa identitas MSP pemanggil serta status batch sebelum menulis perubahan.
 
-Pada pengembangan lokal, Kubo dijalankan melalui `network/compose.yaml`; port API Kubo hanya dipetakan ke loopback. Fabric akan memakai jaringan pengembangan terpisah supaya lifecycle channel dan chaincode dapat dikendalikan secara eksplisit.
+Pada pengembangan lokal, Kubo dijalankan melalui `network/compose.yaml`; port API Kubo hanya dipetakan ke loopback. Test-network Fabric lokal memakai empat peer dengan MSP ID upstream dan role mapping yang dijelaskan dalam `network/fabric/README.md`.
 
 ## Siklus batch MVP
 
